@@ -1,0 +1,186 @@
+/* T&T Cooltrans — script dùng chung. Không dùng thư viện ngoài. */
+(function () {
+  "use strict";
+  var TT = window.TT || {};
+  var $ = function (s, g) { return (g || document).querySelector(s); };
+  var $$ = function (s, g) { return Array.prototype.slice.call((g || document).querySelectorAll(s)); };
+  var soVN = function (n) { return Math.round(n).toLocaleString("vi-VN"); };
+  var doc = function (v) { var n = parseFloat(String(v || "").replace(",", ".")); return isFinite(n) && n > 0 ? n : 0; };
+  var suKien = function (ten, thamSo) { if (typeof window.gtag === "function") window.gtag("event", ten, thamSo || {}); };
+
+  /* ---------- đầu trang đổi nền khi cuộn ---------- */
+  var dauTrang = $(".dau-trang");
+  if (dauTrang) {
+    var capNhat = function () { dauTrang.classList.toggle("da-cuon", window.scrollY > 8); };
+    window.addEventListener("scroll", capNhat, { passive: true });
+    capNhat();
+  }
+
+  /* ---------- form báo giá đầy đủ ---------- */
+  var form = $("#form-bao-gia");
+  if (!form) return;
+  var f = form.elements;
+
+  // điền sẵn từ thanh báo giá nhanh hoặc máy tính
+  var thamSo = new URLSearchParams(location.search);
+  if (thamSo.get("lay")) f.diem_lay.value = thamSo.get("lay");
+  if (thamSo.get("giao")) f.diem_giao.value = thamSo.get("giao");
+  if (thamSo.get("hang")) f.loai_hang.value = thamSo.get("hang");
+  if (thamSo.get("kg")) f.khoi_luong.value = thamSo.get("kg");
+  if (thamSo.get("m3")) f.the_tich.value = thamSo.get("m3");
+  if (/^(dong|mat|khac)$/.test(thamSo.get("nhiet") || "")) {
+    $$('input[name="dai_nhiet"]', form).forEach(function (r) { r.checked = r.value === thamSo.get("nhiet"); });
+  }
+
+  var homNay = function () { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  f.ngay_lay.min = homNay();
+  f.han_giao.min = homNay();
+  f.ngay_lay.addEventListener("change", function () { f.han_giao.min = f.ngay_lay.value || homNay(); });
+
+  // khối lượng tính cước chỉ gửi kèm cho bộ phận báo giá, không hiện trên trang
+  var tinhCuoc = function () {
+    var kg = doc(f.khoi_luong.value), m3 = doc(f.the_tich.value);
+    return Math.max(kg, m3 * 300);
+  };
+
+  var giaTri = function (ten) {
+    var el = f[ten];
+    if (!el) return "";
+    if (el instanceof RadioNodeList || (el.length && el[0] && el[0].type === "radio")) {
+      var c = $$('input[name="' + ten + '"]', form).filter(function (r) { return r.checked; })[0];
+      return c ? c.value : "";
+    }
+    return String(el.value || "").trim();
+  };
+  var nhanNhiet = { dong: "Hàng đông −18°C", mat: "Hàng mát 2–8°C", khac: "Dải nhiệt khác, cần tư vấn" };
+  var nhanHoaDon = { co: "Có", khong: "Không", chua_ro: "Chưa xác định" };
+
+  var datLoi = function (ten, thongBao) {
+    var o = form.querySelector('[data-o="' + ten + '"]');
+    if (!o) return;
+    o.classList.toggle("co-loi", !!thongBao);
+    var l = $(".loi-o", o);
+    if (l) l.textContent = thongBao || "";
+    $$("input,select,textarea", o).forEach(function (i) {
+      if (thongBao) i.setAttribute("aria-invalid", "true"); else i.removeAttribute("aria-invalid");
+    });
+  };
+
+  var kiemTra = function () {
+    var loi = [];
+    var can = function (ten, tb) { if (!giaTri(ten)) { datLoi(ten, tb); loi.push(ten); } else datLoi(ten, ""); };
+    can("diem_lay", "Vui lòng nhập điểm lấy hàng.");
+    can("diem_giao", "Vui lòng nhập điểm giao hàng.");
+    can("loai_hang", "Vui lòng cho biết loại hàng.");
+    can("dai_nhiet", "Vui lòng chọn dải nhiệt độ.");
+    if (!doc(giaTri("khoi_luong"))) { datLoi("khoi_luong", "Vui lòng nhập khối lượng (kg)."); loi.push("khoi_luong"); } else datLoi("khoi_luong", "");
+    var nl = giaTri("ngay_lay");
+    if (!nl) { datLoi("ngay_lay", "Vui lòng chọn ngày lấy hàng."); loi.push("ngay_lay"); }
+    else if (nl < homNay()) { datLoi("ngay_lay", "Ngày lấy hàng đã qua, vui lòng chọn lại."); loi.push("ngay_lay"); }
+    else datLoi("ngay_lay", "");
+    var hg = giaTri("han_giao");
+    if (hg && nl && hg < nl) { datLoi("han_giao", "Hạn giao phải sau ngày lấy hàng."); loi.push("han_giao"); } else datLoi("han_giao", "");
+    can("hoa_don", "Vui lòng chọn có cần hóa đơn hay không.");
+    can("ho_ten", "Vui lòng nhập họ tên người liên hệ.");
+    var dt = giaTri("dien_thoai").replace(/[\s.\-()]/g, "");
+    if (!dt) { datLoi("dien_thoai", "Vui lòng nhập số điện thoại."); loi.push("dien_thoai"); }
+    else if (!/^(\+?84|0)\d{9,10}$/.test(dt)) { datLoi("dien_thoai", "Số điện thoại chưa đúng, ví dụ 0912 345 678."); loi.push("dien_thoai"); }
+    else datLoi("dien_thoai", "");
+    var em = giaTri("email");
+    if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { datLoi("email", "Email chưa đúng định dạng."); loi.push("email"); } else datLoi("email", "");
+    return loi;
+  };
+
+  form.addEventListener("input", function (e) {
+    var o = e.target.closest("[data-o]");
+    if (o && o.classList.contains("co-loi")) datLoi(o.getAttribute("data-o"), "");
+  });
+
+  var noiDung = function () {
+    var dong = [
+      "YÊU CẦU BÁO GIÁ – T&T Cooltrans",
+      "Điểm lấy hàng: " + giaTri("diem_lay"),
+      "Điểm giao hàng: " + giaTri("diem_giao"),
+      "Loại hàng: " + giaTri("loai_hang"),
+      "Dải nhiệt độ: " + (nhanNhiet[giaTri("dai_nhiet")] || ""),
+      "Khối lượng: " + giaTri("khoi_luong") + " kg" + (giaTri("the_tich") ? " · Thể tích: " + giaTri("the_tich") + " m³" : ""),
+      "Ngày lấy hàng: " + giaTri("ngay_lay").split("-").reverse().join("/") + (giaTri("han_giao") ? " · Hạn giao: " + giaTri("han_giao").split("-").reverse().join("/") : ""),
+      "Cần hóa đơn GTGT: " + (nhanHoaDon[giaTri("hoa_don")] || ""),
+      "",
+      "Người liên hệ: " + giaTri("ho_ten") + (giaTri("cong_ty") ? " – " + giaTri("cong_ty") : ""),
+      "Điện thoại: " + giaTri("dien_thoai") + (giaTri("email") ? " · Email: " + giaTri("email") : "")
+    ];
+    if (giaTri("ghi_chu")) dong.push("Ghi chú: " + giaTri("ghi_chu"));
+    return dong.join("\n");
+  };
+
+  var hienKetQua = function (id) {
+    form.hidden = true;
+    var kq = document.getElementById(id);
+    kq.classList.add("hien");
+    kq.setAttribute("tabindex", "-1");
+    kq.focus();
+    kq.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  var hienThuCong = function () {
+    var text = noiDung();
+    $("[data-noi-dung]").textContent = text;
+    var tieuDe = "Yêu cầu báo giá: " + giaTri("diem_lay") + " → " + giaTri("diem_giao") + " (" + giaTri("ho_ten") + ")";
+    $("[data-mailto]").setAttribute("href", "mailto:" + (TT.email || "") + "?subject=" + encodeURIComponent(tieuDe) + "&body=" + encodeURIComponent(text));
+    hienKetQua("ket-qua-thu-cong");
+  };
+
+  var nutSaoChep = $("[data-sao-chep]");
+  if (nutSaoChep) nutSaoChep.addEventListener("click", function () {
+    var text = $("[data-noi-dung]").textContent;
+    var xong = function () { nutSaoChep.querySelector("span").textContent = "Đã sao chép"; };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(xong, function () {});
+    else { var r = document.createRange(); r.selectNodeContents($("[data-noi-dung]")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); xong(); }
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var baoLoi = $(".bao-loi", form);
+    baoLoi.classList.remove("hien");
+    if (giaTri("website")) return; // ô bẫy: người thật không thấy ô này
+    var loi = kiemTra();
+    if (loi.length) {
+      baoLoi.textContent = "Còn " + loi.length + " mục cần điền hoặc sửa. Vui lòng xem các ô được đánh dấu đỏ.";
+      baoLoi.classList.add("hien");
+      var dau = form.querySelector('[data-o="' + loi[0] + '"] input, [data-o="' + loi[0] + '"] select, [data-o="' + loi[0] + '"] textarea');
+      if (dau) dau.focus();
+      return;
+    }
+    suKien("generate_lead", { method: TT.endpoint ? "form" : "email" });
+    if (!TT.endpoint) { hienThuCong(); return; }
+
+    var duLieu = new URLSearchParams();
+    ["diem_lay", "diem_giao", "loai_hang", "khoi_luong", "the_tich", "ngay_lay", "han_giao", "ho_ten", "cong_ty", "dien_thoai", "email", "ghi_chu"].forEach(function (k) { duLieu.set(k, giaTri(k)); });
+    duLieu.set("dai_nhiet", nhanNhiet[giaTri("dai_nhiet")] || "");
+    duLieu.set("hoa_don", nhanHoaDon[giaTri("hoa_don")] || "");
+    duLieu.set("khoi_luong_tinh_cuoc", Math.round(tinhCuoc()));
+    duLieu.set("trang", location.pathname);
+
+    var nut = $('button[type="submit"]', form);
+    nut.disabled = true;
+    nut.querySelector("span").textContent = "Đang gửi…";
+    fetch(TT.endpoint, { method: "POST", mode: "no-cors", body: duLieu })
+      .then(function () { hienKetQua("ket-qua-da-gui"); })
+      .catch(function () { hienThuCong(); })
+      .then(function () { nut.disabled = false; nut.querySelector("span").textContent = "Gửi yêu cầu báo giá"; });
+  });
+})();
+
+/* Bản đồ tuyến: rê chuột vào tên vùng thì làm nổi các tỉnh của vùng đó trên bản đồ */
+(function () {
+  "use strict";
+  document.querySelectorAll(".ban-do").forEach(function (bd) {
+    bd.querySelectorAll(".ban-do__vung li").forEach(function (li) {
+      var cac = bd.querySelectorAll('svg [data-vung="' + li.getAttribute("data-vung") + '"]');
+      function bat(co) { cac.forEach(function (el) { el.classList.toggle("sang", co); }); }
+      li.addEventListener("mouseenter", function () { bat(true); });
+      li.addEventListener("mouseleave", function () { bat(false); });
+    });
+  });
+})();
