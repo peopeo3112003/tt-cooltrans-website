@@ -739,3 +739,4 @@ p:last-child { margin-bottom: 0; }
 @media (max-width: 640px) { .mo-dau--gon { font-size: 17px !important; } }
 /* dòng nhãn nhỏ phía trên tiêu đề: tên dịch vụ và dải nhiệt độ, để tiêu đề lớn dành cho lợi ích của khách */
 .ke-muc { margin: 0 0 12px !important; font-size: 14px !important; font-weight: 700; line-height: 1.4; letter-spacing: .06em; text-transform: uppercase; color: var(--teal-nut) !important; }
+.muc--toi .ke-muc { color: #7FD3DB !important; }
