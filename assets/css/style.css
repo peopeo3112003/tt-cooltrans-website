@@ -740,3 +740,40 @@ p:last-child { margin-bottom: 0; }
 /* dòng nhãn nhỏ phía trên tiêu đề: tên dịch vụ và dải nhiệt độ, để tiêu đề lớn dành cho lợi ích của khách */
 .ke-muc { margin: 0 0 12px !important; font-size: 14px !important; font-weight: 700; line-height: 1.4; letter-spacing: .06em; text-transform: uppercase; color: var(--teal-nut) !important; }
 .muc--toi .ke-muc { color: #7FD3DB !important; }
+
+/* Khảm "Hình ảnh thực tế": ô video lớn 2×2, ô ảnh vuông, ô ngang 2×1. Hàng cao bằng cột (đo theo khung chứa, đơn vị cqw)
+   để mọi ô khớp lưới ở mọi bề rộng. Chú thích nằm trên ảnh, nền chuyển màu tối để đọc rõ. */
+.kham { container-type: inline-size; }
+.kham__luoi { --kc: 16px; display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 260px; grid-auto-rows: calc((100cqw - 3 * var(--kc)) / 4); grid-auto-flow: row dense; gap: var(--kc); }
+.kham__o { position: relative; margin: 0; overflow: hidden; border-radius: var(--bo); background: var(--navy-dam); box-shadow: var(--bong-the); }
+.kham__o--lon { grid-column: span 2; grid-row: span 2; }
+.kham__o--ngang { grid-column: span 2; }
+.kham__o img, .kham__o video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.kham__o img { transition: transform .6s ease; }
+.kham__o:hover img { transform: scale(1.04); }
+.kham__o figcaption { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 44px 16px 14px; background: linear-gradient(to top, rgba(8, 31, 55, .86), rgba(8, 31, 55, .5) 55%, rgba(8, 31, 55, 0)); color: #fff; font-size: 15px; font-weight: 600; line-height: 1.35; pointer-events: none; }
+.kham__o--lon figcaption { padding: 64px 24px 20px; font-size: 18px; }
+.kham__dung { position: absolute; z-index: 2; top: 12px; right: 12px; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: rgba(8, 31, 55, .62); cursor: pointer; }
+.kham__dung::before, .kham__dung::after { content: ""; position: absolute; top: 14px; width: 4px; height: 12px; background: #fff; border-radius: 1px; }
+.kham__dung::before { left: 15px; }
+.kham__dung::after { left: 21px; }
+.kham__dung.dang-dung::after { display: none; }
+.kham__dung.dang-dung::before { left: 16px; top: 13px; width: 0; height: 0; background: none; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent #fff; border-radius: 0; }
+.kham__dung:hover { background: rgba(8, 31, 55, .85); }
+.kham__dung:focus-visible { outline: 3px solid #7FD3DB; outline-offset: 2px; }
+@media (max-width: 900px) {
+  .kham__luoi { --kc: 12px; }
+  .kham__o figcaption { padding: 36px 12px 11px; font-size: 14px; }
+  .kham__o--lon figcaption { padding: 48px 16px 14px; font-size: 16px; }
+}
+@media (max-width: 640px) {
+  .kham__luoi { --kc: 10px; grid-template-columns: 1fr 1fr; grid-auto-rows: calc((100cqw - var(--kc)) / 2); }
+  .kham__o figcaption { padding: 30px 10px 9px; font-size: 13px; }
+  .kham__o--lon figcaption { padding: 44px 14px 12px; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .kham__o img { transition: none; } .kham__o:hover img { transform: none; } }
+/* Ảnh màn hình nhiệt độ: màn hình nằm sát mép dưới ảnh, nên giữ trọn mép dưới và đưa chú thích lên trên. */
+.kham__o--chu-tren img { object-position: 50% 100%; }
+.kham__o--chu-tren figcaption { top: 0; bottom: auto; padding-top: 14px; padding-bottom: 44px; background: linear-gradient(to bottom, rgba(8, 31, 55, .86), rgba(8, 31, 55, .5) 55%, rgba(8, 31, 55, 0)); }
+@media (max-width: 900px) { .kham__o--chu-tren figcaption { padding-top: 11px; padding-bottom: 36px; } }
+@media (max-width: 640px) { .kham__o--chu-tren figcaption { padding-top: 9px; padding-bottom: 30px; } }
