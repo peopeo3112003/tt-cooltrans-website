@@ -184,3 +184,35 @@
     });
   });
 })();
+
+/* Video đầu trang chủ: chỉ tải khi người xem không tắt chuyển động và không bật tiết kiệm dữ liệu.
+   Chọn bản nhỏ cho điện thoại, tự dừng khi cuộn khỏi màn hình, có nút tạm dừng. */
+(function () {
+  "use strict";
+  var v = document.querySelector(".dau-lon__video");
+  if (!v) return;
+  var giamChuyenDong = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var tietKiem = navigator.connection && navigator.connection.saveData;
+  if (giamChuyenDong || tietKiem) return;              // giữ ảnh poster
+  var nho = window.matchMedia("(max-width: 640px)").matches;
+  v.src = v.getAttribute(nho ? "data-video-nho" : "data-video-lon");
+  var nut = document.querySelector(".dau-lon__dung");
+  var nguoiDung = false;                               // người xem đã bấm dừng thì không tự phát lại
+  function phat() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  function capNhatNut() {
+    if (!nut) return;
+    nut.hidden = false;
+    nut.classList.toggle("dang-dung", v.paused);
+    nut.setAttribute("aria-label", v.paused ? "Phát video" : "Tạm dừng video");
+  }
+  v.addEventListener("play", capNhatNut);
+  v.addEventListener("pause", capNhatNut);
+  if (nut) nut.addEventListener("click", function () {
+    if (v.paused) { nguoiDung = false; phat(); } else { nguoiDung = true; v.pause(); }
+  });
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (ds) {
+      ds.forEach(function (d) { if (d.isIntersecting) { if (!nguoiDung) phat(); } else if (!v.paused) v.pause(); });
+    }, { threshold: 0.15 }).observe(v);
+  } else phat();
+})();

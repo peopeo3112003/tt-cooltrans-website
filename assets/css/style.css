@@ -654,3 +654,42 @@ p:last-child { margin-bottom: 0; }
 @media (max-width: 640px) {
   .dau-trang-con--xe > .nhan-minh-hoa { top: 12px; bottom: auto; right: 12px; }
 }
+
+/* Trang chủ: "Vì sao chọn" (nỗi lo của chủ hàng -> cách làm) */
+.vi-sao { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.vi-sao article { display: flex; flex-direction: column; padding: 28px 28px 30px; background: #fff; border: 1px solid var(--vien); border-top: 3px solid var(--teal); border-radius: var(--bo); }
+.vi-sao__lo { margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--vien); font-size: 15px; font-style: italic; color: var(--chu-phu); }
+.vi-sao h3 { margin: 0 0 10px; font-size: 20px; }
+.vi-sao p:last-child { margin: 0; font-size: 15px; color: var(--chu-phu); }
+
+/* Trang chủ: các mốc Quý khách nhận được trên một đơn hàng */
+.moc-hanh-trinh { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 40px; margin: 0; padding: 0; list-style: none; counter-reset: moc; }
+.moc-hanh-trinh li { counter-increment: moc; position: relative; padding: 22px 0 0 52px; border-top: 2px solid rgba(255, 255, 255, .22); }
+.moc-hanh-trinh li::before { content: counter(moc, decimal-leading-zero); position: absolute; left: 0; top: 22px; font-size: 24px; font-weight: 800; line-height: 1.1; color: rgba(255, 255, 255, .35); }
+.moc-hanh-trinh b { display: block; margin-bottom: 6px; font-size: 21px; font-weight: 800; line-height: 1.25; color: #7FD3DB; }
+.moc-hanh-trinh h3 { margin: 0 0 8px; font-size: 17px; }
+.moc-hanh-trinh p { margin: 0; font-size: 15px; color: rgba(255, 255, 255, .78); }
+.moc-hanh-trinh__nut { margin: 48px 0 0; }
+@media (max-width: 1100px) {
+  .vi-sao, .moc-hanh-trinh { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .vi-sao, .moc-hanh-trinh { grid-template-columns: 1fr; }
+  .vi-sao article { padding: 24px 22px; }
+  .moc-hanh-trinh { gap: 28px; }
+  .moc-hanh-trinh b { font-size: 19px; }
+}
+
+/* Video ngang đầu trang chủ */
+.dau-lon .dau-lon__video { object-position: 50% 50%; background: var(--navy-dam); }
+.dau-lon > .nhan-minh-hoa { top: 16px; left: auto; right: 64px; }
+.dau-lon__dung { position: absolute; z-index: 2; top: 10px; right: 16px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: rgba(8, 31, 55, .62); cursor: pointer; }
+.dau-lon__dung::before, .dau-lon__dung::after { content: ""; position: absolute; top: 12px; width: 4px; height: 12px; background: #fff; border-radius: 1px; }
+.dau-lon__dung::before { left: 13px; }
+.dau-lon__dung::after { left: 19px; }
+.dau-lon__dung.dang-dung::after { display: none; }
+.dau-lon__dung.dang-dung::before { left: 14px; top: 11px; width: 0; height: 0; background: none; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent #fff; border-radius: 0; }
+.dau-lon__dung:hover { background: rgba(8, 31, 55, .85); }
+@media (max-width: 640px) {
+  .dau-lon .dau-lon__video { object-position: 58% 50%; }
+}
