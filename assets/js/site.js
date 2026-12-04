@@ -225,3 +225,25 @@
     }, { threshold: 0.15 }).observe(v);
   } else phat();
 })();
+
+/* Nút liên hệ nổi: mở bảng chọn số thì đóng bảng kia; bấm ra ngoài hoặc phím Esc để đóng.
+   Có Google Analytics thì ghi sự kiện "lien_he" (kênh zalo, goi, facebook) để đo chuyển đổi. */
+(function () {
+  "use strict";
+  var cum = document.querySelector(".lhn");
+  if (!cum) return;
+  var ds = Array.prototype.slice.call(cum.querySelectorAll(".lhn__muc"));
+  function dongHet(tru) { ds.forEach(function (d) { if (d !== tru) d.open = false; }); }
+  ds.forEach(function (d) { d.addEventListener("toggle", function () { if (d.open) dongHet(d); }); });
+  document.addEventListener("click", function (e) { if (!cum.contains(e.target)) dongHet(null); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    ds.forEach(function (d) { if (d.open) { d.open = false; d.querySelector("summary").focus(); } });
+  });
+  cum.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("a[data-kenh]") : null;
+    if (!a) return;
+    if (typeof window.gtag === "function") window.gtag("event", "lien_he", { kenh: a.getAttribute("data-kenh") });
+    dongHet(null);
+  });
+})();

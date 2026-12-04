@@ -690,3 +690,50 @@ p:last-child { margin-bottom: 0; }
 .dau-lon__dung.dang-dung::after { display: none; }
 .dau-lon__dung.dang-dung::before { left: 14px; top: 11px; width: 0; height: 0; background: none; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent #fff; border-radius: 0; }
 .dau-lon__dung:hover { background: rgba(8, 31, 55, .85); }
+
+/* Đổ bóng nhẹ cho thẻ: tạo chiều sâu nhưng không làm tối nền */
+:root {
+  --bong-the: 0 1px 2px rgba(11, 42, 74, .04), 0 8px 24px rgba(11, 42, 74, .06);
+  --bong-the-noi: 0 2px 4px rgba(11, 42, 74, .05), 0 16px 36px rgba(11, 42, 74, .11);
+}
+.the-dv, .so-sanh__the, .mang-luoi, .luu-y > div, .ho-so-dn__the, .kenh-the li, .vi-sao article,
+.bang-tieu-chuan, .form-bao-gia, .ket-qua-gui, .ben-canh__khoi { box-shadow: var(--bong-the); }
+.the-dv { transition: box-shadow .25s, transform .25s; }
+.the-dv:hover { box-shadow: var(--bong-the-noi); transform: translateY(-3px); }
+.chia__anh img, .mat-hang img, .tru-cot img { box-shadow: var(--bong-the); }
+.muc--toi .tru-cot img { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .the-dv:hover { transform: none; } }
+
+/* Nút liên hệ nổi bên phải màn hình (Zalo, gọi, Facebook): luôn hiện khi cuộn trang */
+.lhn { position: fixed; right: 20px; bottom: 24px; z-index: 45; display: flex; flex-direction: column; gap: 12px; }
+.lhn__muc { position: relative; }
+.lhn__nut { position: relative; display: flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; color: #fff; text-decoration: none; cursor: pointer; list-style: none; box-shadow: 0 6px 16px rgba(8, 31, 55, .24); transition: transform .2s, box-shadow .2s; }
+.lhn__nut::-webkit-details-marker { display: none; }
+.lhn__nut:hover { transform: translateY(-2px); box-shadow: 0 10px 22px rgba(8, 31, 55, .28); }
+.lhn__nut svg { width: 26px; height: 26px; fill: currentColor; }
+.lhn__nut--zalo { background: #0068FF; }
+.lhn__nut--goi { background: var(--teal-nut); }
+.lhn__nut--facebook { background: #1877F2; }
+.lhn__chu-zalo { font: 800 13px/1 var(--font); letter-spacing: -.01em; }
+.lhn__nhan { position: absolute; right: calc(100% + 12px); top: 50%; transform: translateY(-50%); padding: 6px 12px; background: var(--navy); border-radius: 4px; color: #fff; font-size: 13px; font-weight: 700; line-height: 1.4; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .15s; }
+@media (hover: hover) { .lhn__nut:hover .lhn__nhan, .lhn__nut:focus-visible .lhn__nhan { opacity: 1; } }
+.lhn__muc[open] .lhn__nhan { opacity: 0; }
+.lhn__bang { position: absolute; right: calc(100% + 12px); bottom: 0; min-width: 232px; padding: 14px 10px 8px; background: #fff; border: 1px solid var(--vien); border-radius: 10px; box-shadow: 0 16px 40px rgba(11, 42, 74, .2); }
+.lhn__bang p { margin: 0 10px 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--chu-phu); }
+.lhn__bang a { display: flex; align-items: center; gap: 12px; min-height: 50px; padding: 0 10px; border-radius: 6px; color: var(--navy); font-size: 17px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.lhn__bang a:hover { background: var(--nen-xam); }
+.lhn__dau { display: flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 32px; border-radius: 50%; color: #fff; }
+.lhn__dau svg { width: 17px; height: 17px; fill: currentColor; }
+.lhn__dau .lhn__chu-zalo { font-size: 9px; }
+.lhn__dau--zalo { background: #0068FF; }
+.lhn__dau--goi { background: var(--teal-nut); }
+.lhn__dau--facebook { background: #1877F2; }
+@media (max-width: 640px) {
+  .lhn { right: 14px; bottom: calc(80px + env(safe-area-inset-bottom)); gap: 10px; }
+  .trang-bao-gia .lhn { bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .lhn__nut { width: 50px; height: 50px; }
+  .lhn__nut svg { width: 24px; height: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .lhn__nut { transition: none; } .lhn__nut:hover { transform: none; } }
+.mo-dau--gon { font-size: 19px !important; }
+@media (max-width: 640px) { .mo-dau--gon { font-size: 17px !important; } }
