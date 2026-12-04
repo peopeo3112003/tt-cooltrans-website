@@ -690,6 +690,3 @@ p:last-child { margin-bottom: 0; }
 .dau-lon__dung.dang-dung::after { display: none; }
 .dau-lon__dung.dang-dung::before { left: 14px; top: 11px; width: 0; height: 0; background: none; border-style: solid; border-width: 7px 0 7px 11px; border-color: transparent transparent transparent #fff; border-radius: 0; }
 .dau-lon__dung:hover { background: rgba(8, 31, 55, .85); }
-@media (max-width: 640px) {
-  .dau-lon .dau-lon__video { object-position: 58% 50%; }
-}
