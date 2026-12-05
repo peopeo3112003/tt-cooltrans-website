@@ -226,6 +226,88 @@
   } else phat();
 })();
 
+/* Video quy trình (trang Dịch vụ): 7 bước bên cạnh đi theo video. Bước đang chiếu được tô nền, mở phần mô tả,
+   vạch dưới chạy theo tiến độ; bấm vào một bước để xem đúng đoạn đó. Chỉ tải video khi cuộn tới, tự phát khi thấy
+   ít nhất 40% khung và dừng khi cuộn đi. Tắt chuyển động hoặc tiết kiệm dữ liệu thì giữ poster, bấm mới phát.
+   HEVC nếu trình duyệt giải được, không thì H.264. Mốc giây của từng bước nằm ở data-giay, khớp SCENE_START
+   trong cong-cu/video-quy-trinh/video.html; data-het là giây kết thúc bước cuối. */
+(function () {
+  "use strict";
+  var v = document.querySelector(".qt-video__phim");
+  var ol = document.querySelector(".qt-video .tien-trinh");
+  if (!v || !ol) return;
+  var muc = Array.prototype.slice.call(ol.children);
+  var moc = muc.map(function (li) { return parseFloat(li.getAttribute("data-giay")); });
+  var het = parseFloat(ol.getAttribute("data-het"));
+  var nut = v.parentNode.querySelector(".qt-video__nut");
+  var giamChuyenDong = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var tietKiem = navigator.connection && navigator.connection.saveData;
+  var tuPhat = !giamChuyenDong && !tietKiem;
+  var h264 = v.getAttribute("data-src"), hevc = v.getAttribute("data-src-hevc");
+  var nguoiDung = false, trongKhung = false, muonPhat = false, cho = null, dang = -1, raf = 0;
+  ol.classList.add("tien-trinh--dong-bo");
+
+  function nap() {
+    if (v.getAttribute("src")) return;
+    var coHevc = hevc && v.canPlayType && v.canPlayType('video/mp4; codecs="hvc1.1.6.L120.B0"') === "probably";
+    v.src = coHevc ? hevc : h264;
+  }
+  function phat() { muonPhat = true; nap(); var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  function chon(i) {
+    if (i === dang) return;
+    if (dang > -1) { muc[dang].classList.remove("dang-chieu"); muc[dang].removeAttribute("aria-current"); }
+    muc[i].classList.add("dang-chieu"); muc[i].setAttribute("aria-current", "step");
+    dang = i;
+  }
+  function capNhat() {
+    if (cho !== null) return;                          // đang chờ tải để nhảy tới bước vừa bấm
+    var t = v.currentTime, i = 0;
+    for (var k = 0; k < moc.length; k++) if (t >= moc[k] - 0.05) i = k;
+    var cuoi = i + 1 < moc.length ? moc[i + 1] : het;
+    chon(i);
+    muc[i].style.setProperty("--td", Math.max(0, Math.min(1, (t - moc[i]) / (cuoi - moc[i]))).toFixed(3));
+  }
+  function vong() { capNhat(); raf = v.paused ? 0 : window.requestAnimationFrame(vong); }
+  function capNhatNut() {
+    if (!nut) return;
+    nut.classList.toggle("dang-dung", v.paused);
+    nut.setAttribute("aria-label", v.paused ? "Phát video" : "Tạm dừng video");
+  }
+  function batTat() { if (v.paused) { nguoiDung = false; phat(); } else { nguoiDung = true; muonPhat = false; v.pause(); } }
+
+  v.addEventListener("error", function () {          // HEVC báo hỗ trợ nhưng không giải được: quay về H.264
+    if (v.src.indexOf("-hevc.mp4") > -1) { v.src = h264; if (muonPhat) phat(); }
+  });
+  v.addEventListener("loadedmetadata", function () { if (cho !== null) { v.currentTime = cho; cho = null; } });
+  v.addEventListener("play", function () { capNhatNut(); if (!raf) raf = window.requestAnimationFrame(vong); });
+  v.addEventListener("pause", capNhatNut);
+  v.addEventListener("seeked", capNhat);
+  v.addEventListener("timeupdate", function () { if (!raf) capNhat(); });
+  v.addEventListener("click", batTat);
+  if (nut) nut.addEventListener("click", batTat);
+
+  muc.forEach(function (li, i) {
+    var b = li.querySelector(".tien-trinh__tua");
+    if (!b) return;
+    b.setAttribute("aria-label", "Xem bước " + (i + 1) + " trong video: " + b.textContent);
+    b.addEventListener("click", function () {
+      chon(i); li.style.setProperty("--td", "0");
+      if (v.readyState >= 1) v.currentTime = moc[i]; else cho = moc[i];
+      if (trongKhung) { nguoiDung = false; phat(); }   // video đang trong màn hình thì phát luôn đoạn đó
+    });
+  });
+  chon(0);
+
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (ds) {
+      ds.forEach(function (d) {
+        trongKhung = d.isIntersecting;
+        if (trongKhung) { if (tuPhat && !nguoiDung) phat(); } else if (!v.paused) v.pause();
+      });
+    }, { threshold: 0.4 }).observe(v);
+  } else { trongKhung = true; if (tuPhat) phat(); }
+})();
+
 /* Nút liên hệ nổi: mở bảng chọn số thì đóng bảng kia; bấm ra ngoài hoặc phím Esc để đóng.
    Có Google Analytics thì ghi sự kiện "lien_he" (kênh zalo, goi, facebook) để đo chuyển đổi. */
 (function () {
