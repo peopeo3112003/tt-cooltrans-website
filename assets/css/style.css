@@ -566,6 +566,42 @@ p:last-child { margin-bottom: 0; }
 .chung-tu li { display: inline-flex; align-items: center; gap: 8px; padding: 5px 11px; background: #EAF5F7; border-radius: 4px; font-size: 13px; font-weight: 600; color: var(--navy); }
 .chung-tu li::before { content: ""; flex: none; width: 9px; height: 12px; border: 1.5px solid var(--teal-nut); border-radius: 1px; }
 
+/* lịch xe lạnh dự kiến hằng tuần (trang Dịch vụ, mục Lịch chạy) */
+.lich-xe { display: grid; grid-template-columns: minmax(0, 1fr) 340px; margin-bottom: 32px; overflow: hidden; background: #fff; border: 1px solid var(--vien); border-radius: var(--bo); box-shadow: var(--bong-the); }
+.lich-xe__lich { padding: 32px 36px 28px; }
+.lich-xe__lich h3 { margin: 0 0 4px; font-size: 20px; }
+.lich-xe__mo { margin: 0 0 18px; font-size: 14px; color: var(--chu-phu); }
+.lich-tuan { margin: 0; padding: 0; list-style: none; }
+.lich-tuan__dong { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 8px 24px; align-items: center; padding: 14px 0; border-top: 1px solid var(--vien); }
+.lich-tuan__dong:last-child { border-bottom: 1px solid var(--vien); }
+.lich-tuan__ten { margin: 0; line-height: 1.35; }
+.lich-tuan__ten b { display: block; font-size: 16px; color: var(--navy); }
+.lich-tuan__ten span { font-size: 14px; color: var(--chu-phu); }
+.lich-tuan__ngay { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.lich-tuan__ngay li { display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 6px; background: var(--nen-xam); color: #98A4B0; font-size: 13px; font-weight: 700; }
+.lich-tuan__dong--mat .co-xe { background: var(--teal-nut); color: #fff; }
+.lich-tuan__dong--dong .co-xe { background: var(--navy); color: #fff; }
+.lich-tuan__ve { margin: 0; padding: 11px 14px; border: 1px dashed #C5D0DB; border-radius: 6px; font-size: 14px; font-weight: 600; text-align: center; color: var(--chu-phu); }
+.lich-xe__chu-thich { margin: 14px 0 0; font-size: 13px; color: var(--chu-phu); }
+.lich-xe__hoi { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 32px; background: var(--navy); color: rgba(255, 255, 255, .82); }
+.lich-xe__hoi p { margin: 0; font-size: 15px; }
+.lich-xe__hoi .lich-xe__so { font-size: 20px; font-weight: 600; line-height: 1.45; color: #fff; }
+.lich-xe__so b { color: #7FD3DB; font-weight: 800; }
+.lich-xe__hoi .nut { align-self: flex-start; margin-top: 6px; }
+.lich-xe__hoi .lich-xe__goi { font-size: 14px; }
+.lich-xe__goi a { color: #fff; font-weight: 700; white-space: nowrap; }
+@media (max-width: 960px) {
+  .lich-xe { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .lich-xe__lich { padding: 24px 18px 20px; }
+  .lich-tuan__dong { grid-template-columns: 1fr; }
+  .lich-tuan__ngay { gap: 4px; }
+  .lich-tuan__ngay li { height: 38px; font-size: 12px; }
+  .lich-xe__hoi { padding: 24px 20px; }
+  .lich-xe__hoi .lich-xe__so { font-size: 18px; }
+}
+
 /* lưu ý khi gửi hàng */
 .luu-y { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
 .luu-y > div { padding: 28px 24px; background: #fff; border: 1px solid var(--vien); border-radius: var(--bo); }

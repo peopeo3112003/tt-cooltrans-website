@@ -365,3 +365,22 @@
     } else phat();
   });
 })();
+
+/* Nút liên hệ đặt trong trang (data-mo-lhn="zalo" hoặc "goi"): khi có nhiều số thì mở bảng chọn số của nút nổi
+   thay vì mở thẳng số đầu. Chỉ có một số thì để đường link mở như bình thường. Đặt sau khối nút nổi để
+   trình nghe "bấm ra ngoài thì đóng bảng" của khối đó chạy trước. */
+(function () {
+  "use strict";
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest ? e.target.closest("[data-mo-lhn]") : null;
+    if (!a) return;
+    var tom = document.querySelector(".lhn__muc > .lhn__nut--" + a.getAttribute("data-mo-lhn"));
+    if (!tom) return;
+    e.preventDefault();
+    var d = tom.parentNode;
+    d.open = true;
+    var dau = d.querySelector(".lhn__bang a");
+    if (dau) dau.focus();
+    if (typeof window.gtag === "function") window.gtag("event", "lien_he_trong_trang", { kenh: a.getAttribute("data-mo-lhn") });
+  });
+})();
