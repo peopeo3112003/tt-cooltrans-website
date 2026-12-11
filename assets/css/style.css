@@ -286,6 +286,22 @@ p:last-child { margin-bottom: 0; }
 .mat-ong { position: absolute; left: -9999px; }
 .form-bao-gia__gui { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; padding-top: 8px; border-top: 1px solid var(--vien); padding-top: 28px; }
 .form-bao-gia__gui p { margin: 0; flex: 1 1 260px; font-size: 14px; color: var(--chu-phu); }
+.o-dong-y { flex: 1 1 100%; margin: 0; }
+/* trang văn bản dài: Chính sách bảo mật */
+.van-ban { max-width: 760px; font-size: 17px; line-height: 1.7; }
+.van-ban h2 { margin: 40px 0 12px; font-size: 22px; line-height: 1.35; }
+.van-ban p { margin: 0 0 14px; }
+.van-ban ul { margin: 0 0 14px; padding-left: 22px; }
+.van-ban li { margin: 6px 0; }
+.van-ban a { color: var(--navy); font-weight: 600; }
+.trang-chinh-sach .ghi-chu-noi-bo { margin: 0 0 32px; }
+.o-nhap .dong-y { display: flex; align-items: flex-start; gap: 12px; margin: 0; font-size: 15px; font-weight: 400; line-height: 1.55; color: var(--chu); cursor: pointer; }
+.dong-y a { color: var(--navy); font-weight: 600; }
+.dong-y input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--navy); }
+.co-loi .dong-y input { outline: 2px solid var(--loi); outline-offset: 1px; }
+.form-bao-gia .ghi-chu-noi-bo { margin-top: 24px; }
+.ket-qua-gui .hang-nut + pre { margin-top: 24px; }
+[data-gui-lai][hidden] { display: none; }
 .ket-qua-gui { display: none; padding: 36px 40px; }
 .ket-qua-gui.hien { display: block; }
 .ket-qua-gui h2 { margin: 0 0 12px; font-size: 24px; }
@@ -323,7 +339,6 @@ p:last-child { margin-bottom: 0; }
 .chan-trang__phap-ly p { margin: 0 0 4px; }
 .chan-trang__ten { font-size: 15px; font-weight: 700; color: #fff; }
 .chan-trang__ban-quyen { margin-top: 16px !important; color: rgba(255, 255, 255, .55); }
-.thanh-duoi { display: none; }
 
 /* ---------- màn hình vừa ---------- */
 @media (max-width: 1100px) {
@@ -361,7 +376,6 @@ p:last-child { margin-bottom: 0; }
 
 /* ---------- điện thoại ---------- */
 @media (max-width: 640px) {
-  body { padding-bottom: 76px; }
   .khung { padding: 0 16px; }
   .dau-trang__trong { padding-top: 0; }
   .logo { display: flex; align-items: center; height: 56px; }
@@ -371,8 +385,13 @@ p:last-child { margin-bottom: 0; }
   .menu ul { gap: 16px; }
   .dau-lon { align-items: flex-end; min-height: 600px; }
   .dau-lon .dau-lon__anh { width: 100%; height: 400px; object-position: 72% 50%; -webkit-mask-image: none; mask-image: none; }
-  .dau-lon::before { background: linear-gradient(180deg, rgba(8, 31, 55, 0) 0, rgba(8, 31, 55, 0) 190px, rgba(8, 31, 55, .88) 350px, #081F37 400px); }
-  .dau-lon__trong { padding-top: 320px; padding-bottom: 104px; }
+  /* chừa chỗ cho thanh Gọi · Zalo · Báo giá dưới đáy: nút "Nhận báo giá vận chuyển" phải nằm trọn phía trên thanh,
+     nên màn hình càng thấp thì khối chữ càng đẩy lên (dải tối phía sau chữ đi theo) */
+  .dau-lon { --dau-chu: clamp(230px, calc(100vh - 560px), 292px); --dau-chu: clamp(230px, calc(100svh - 560px), 292px); }
+  .dau-lon::before { background: linear-gradient(180deg, rgba(8, 31, 55, 0) 0, rgba(8, 31, 55, 0) calc(var(--dau-chu) - 120px), rgba(8, 31, 55, .88) calc(var(--dau-chu) + 40px), #081F37 400px); }
+  .dau-lon__trong { padding-top: var(--dau-chu); padding-bottom: 88px; }
+  .dau-lon h1 { margin-bottom: 16px; font-size: 33px; }
+  .dau-lon p { margin-bottom: 24px; }
   .dau-lon p, .dau-trang-con p { font-size: 16px; }
   .noi-bao-gia { margin-top: -56px; }
   .bao-gia-nhanh { grid-template-columns: 1fr; gap: 14px; padding: 22px 20px; }
@@ -401,10 +420,6 @@ p:last-child { margin-bottom: 0; }
   .kenh li { grid-template-columns: 1fr; gap: 2px; }
   .kenh a, .kenh b { font-size: 17px; }
   .chan-trang__luoi { grid-template-columns: 1fr; gap: 32px; }
-  .thanh-duoi { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--vien); box-shadow: 0 -6px 18px rgba(11, 42, 74, .08); }
-  .thanh-duoi .nut { min-height: 48px; padding: 0 12px; }
-  .trang-bao-gia .thanh-duoi { display: none; }
-  .trang-bao-gia { padding-bottom: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -804,11 +819,25 @@ p:last-child { margin-bottom: 0; }
 .lhn__dau--zalo { background: #0068FF; }
 .lhn__dau--goi { background: var(--teal-nut); }
 .lhn__dau--facebook { background: #1877F2; }
+.lhn__ngan, .lhn__nut--bao-gia { display: none; }
+/* Điện thoại: gộp thành một thanh dưới đáy Gọi · Zalo · Báo giá, không còn nút tròn nổi đè lên chữ */
 @media (max-width: 640px) {
-  .lhn { right: 14px; bottom: calc(80px + env(safe-area-inset-bottom)); gap: 10px; }
-  .trang-bao-gia .lhn { bottom: calc(16px + env(safe-area-inset-bottom)); }
-  .lhn__nut { width: 50px; height: 50px; }
-  .lhn__nut svg { width: 24px; height: 24px; }
+  .lhn { left: 0; right: 0; bottom: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--vien); box-shadow: 0 -6px 18px rgba(11, 42, 74, .08); }
+  .lhn__muc--facebook, .lhn > .lhn__nut--facebook { display: none; }
+  .lhn__muc--goi, .lhn > .lhn__nut--goi { order: 1; }
+  .lhn__muc--zalo, .lhn > .lhn__nut--zalo { order: 2; }
+  .lhn__nut--bao-gia { order: 3; }
+  .lhn__nut { gap: 8px; width: 100%; height: 48px; border-radius: 6px; box-shadow: none; font: 700 15px/1 var(--font); }
+  .lhn__nut:hover { transform: none; box-shadow: none; }
+  .lhn__nut--goi, .lhn__nut--zalo { background: #fff; border: 1px solid var(--vien-o); color: var(--navy); }
+  .lhn__nut--goi svg { width: 20px; height: 20px; color: var(--teal-nut); }
+  .lhn__nut--zalo .lhn__chu-zalo { padding: 4px 5px; border-radius: 5px; background: #0068FF; color: #fff; font-size: 10px; }
+  .lhn__nut--bao-gia { display: flex; background: var(--teal-nut); color: #fff; text-decoration: none; }
+  .trang-bao-gia .lhn__nut--bao-gia { display: none; }
+  .lhn__nhan { display: none; }
+  .lhn__ngan { display: inline; }
+  .lhn__bang { position: fixed; left: 12px; right: 12px; bottom: calc(74px + env(safe-area-inset-bottom)); min-width: 0; }
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
 }
 @media (prefers-reduced-motion: reduce) { .lhn__nut { transition: none; } .lhn__nut:hover { transform: none; } }
 .mo-dau--gon { font-size: 19px !important; }

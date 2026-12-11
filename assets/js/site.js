@@ -20,6 +20,7 @@
   var form = $("#form-bao-gia");
   if (!form) return;
   var f = form.elements;
+  var batDau = Date.now();   // gửi kèm thời gian điền form: máy tự gửi thường xong trong vài giây
 
   // điền sẵn từ thanh báo giá nhanh hoặc máy tính
   var thamSo = new URLSearchParams(location.search);
@@ -88,6 +89,7 @@
     else datLoi("dien_thoai", "");
     var em = giaTri("email");
     if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { datLoi("email", "Email chưa đúng định dạng."); loi.push("email"); } else datLoi("email", "");
+    if (!f.dong_y.checked) { datLoi("dong_y", "Vui lòng đánh dấu đồng ý để T&T Cooltrans được dùng thông tin này báo giá cho Quý khách."); loi.push("dong_y"); } else datLoi("dong_y", "");
     return loi;
   };
 
@@ -116,6 +118,7 @@
 
   var hienKetQua = function (id) {
     form.hidden = true;
+    $$(".ket-qua-gui").forEach(function (k) { k.classList.remove("hien"); });
     var kq = document.getElementById(id);
     kq.classList.add("hien");
     kq.setAttribute("tabindex", "-1");
@@ -125,6 +128,9 @@
 
   var hienThuCong = function () {
     var text = noiDung();
+    var guiLai = $("[data-gui-lai]");
+    if (guiLai) guiLai.hidden = !TT.endpoint;
+    if (!TT.endpoint) $("[data-ly-do]").textContent = "Form trực tuyến đang tạm ngưng. Quý khách vui lòng nhắn Zalo, gọi điện, hoặc gửi email với nội dung đã soạn sẵn bên dưới để được báo giá ngay.";
     $("[data-noi-dung]").textContent = text;
     var tieuDe = "Yêu cầu báo giá: " + giaTri("diem_lay") + " → " + giaTri("diem_giao") + " (" + giaTri("ho_ten") + ")";
     $("[data-mailto]").setAttribute("href", "mailto:" + (TT.email || "") + "?subject=" + encodeURIComponent(tieuDe) + "&body=" + encodeURIComponent(text));
@@ -139,6 +145,47 @@
     else { var r = document.createRange(); r.selectNodeContents($("[data-noi-dung]")); var s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); xong(); }
   });
 
+  // Gửi về Google Apps Script (README mục 4). Kiểu urlencoded là "yêu cầu đơn giản" nên không bị chặn CORS,
+  // và đọc được trả lời {ok: true} để chắc chắn dòng đã ghi vào Google Sheet.
+  var dangGui = false;
+  var guiDi = function (nut) {
+    if (dangGui) return;
+    dangGui = true;
+    var duLieu = new URLSearchParams();
+    ["diem_lay", "diem_giao", "loai_hang", "khoi_luong", "the_tich", "ngay_lay", "han_giao", "ho_ten", "cong_ty", "dien_thoai", "email", "ghi_chu"].forEach(function (k) { duLieu.set(k, giaTri(k)); });
+    duLieu.set("dai_nhiet", nhanNhiet[giaTri("dai_nhiet")] || "");
+    duLieu.set("hoa_don", nhanHoaDon[giaTri("hoa_don")] || "");
+    duLieu.set("khoi_luong_tinh_cuoc", Math.round(tinhCuoc()));
+    duLieu.set("dong_y", f.dong_y.checked ? "co" : "");
+    duLieu.set("chinh_sach", TT.chinh_sach || "");
+    duLieu.set("t_dien", String(Date.now() - batDau));
+    duLieu.set("trang", location.pathname);
+
+    var chu = nut.querySelector("span"), chuCu = chu.textContent;
+    nut.disabled = true;
+    chu.textContent = "Đang gửi…";
+    var huy = window.AbortController ? new AbortController() : null;
+    var hen = setTimeout(function () { if (huy) huy.abort(); }, 25000);
+    fetch(TT.endpoint, { method: "POST", body: duLieu, signal: huy ? huy.signal : undefined })
+      .then(function (r) { return r.json(); })
+      .then(function (kq) {
+        if (!kq || !kq.ok) throw new Error((kq && kq.loi) || "khong_ro");
+        suKien("generate_lead", { method: "form" });
+        hienKetQua("ket-qua-da-gui");
+      })
+      .catch(function () { suKien("form_loi"); hienThuCong(); })
+      .then(function () { clearTimeout(hen); dangGui = false; nut.disabled = false; chu.textContent = chuCu; });
+  };
+
+  // Khi chưa gửi được: bấm "Nhắn Zalo" thì tự sao chép nội dung yêu cầu để khách dán ngay vào khung chat
+  var zaloThuCong = $("#ket-qua-thu-cong [data-zalo]");
+  if (zaloThuCong) zaloThuCong.addEventListener("click", function () {
+    var text = $("[data-noi-dung]").textContent;
+    if (text && navigator.clipboard) navigator.clipboard.writeText(text).then(function () {
+      if (nutSaoChep) nutSaoChep.querySelector("span").textContent = "Đã sao chép, dán vào Zalo";
+    }, function () {});
+  });
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var baoLoi = $(".bao-loi", form);
@@ -146,30 +193,20 @@
     if (giaTri("website")) return; // ô bẫy: người thật không thấy ô này
     var loi = kiemTra();
     if (loi.length) {
-      baoLoi.textContent = "Còn " + loi.length + " mục cần điền hoặc sửa. Vui lòng xem các ô được đánh dấu đỏ.";
+      baoLoi.textContent = loi.length === 1 && loi[0] === "dong_y"
+        ? "Vui lòng đánh dấu ô đồng ý ở cuối form để gửi yêu cầu."
+        : "Còn " + loi.length + " mục cần điền hoặc sửa. Vui lòng xem các ô được đánh dấu đỏ.";
       baoLoi.classList.add("hien");
       var dau = form.querySelector('[data-o="' + loi[0] + '"] input, [data-o="' + loi[0] + '"] select, [data-o="' + loi[0] + '"] textarea');
       if (dau) dau.focus();
       return;
     }
-    suKien("generate_lead", { method: TT.endpoint ? "form" : "email" });
-    if (!TT.endpoint) { hienThuCong(); return; }
-
-    var duLieu = new URLSearchParams();
-    ["diem_lay", "diem_giao", "loai_hang", "khoi_luong", "the_tich", "ngay_lay", "han_giao", "ho_ten", "cong_ty", "dien_thoai", "email", "ghi_chu"].forEach(function (k) { duLieu.set(k, giaTri(k)); });
-    duLieu.set("dai_nhiet", nhanNhiet[giaTri("dai_nhiet")] || "");
-    duLieu.set("hoa_don", nhanHoaDon[giaTri("hoa_don")] || "");
-    duLieu.set("khoi_luong_tinh_cuoc", Math.round(tinhCuoc()));
-    duLieu.set("trang", location.pathname);
-
-    var nut = $('button[type="submit"]', form);
-    nut.disabled = true;
-    nut.querySelector("span").textContent = "Đang gửi…";
-    fetch(TT.endpoint, { method: "POST", mode: "no-cors", body: duLieu })
-      .then(function () { hienKetQua("ket-qua-da-gui"); })
-      .catch(function () { hienThuCong(); })
-      .then(function () { nut.disabled = false; nut.querySelector("span").textContent = "Gửi yêu cầu báo giá"; });
+    if (!TT.endpoint) { suKien("generate_lead", { method: "thu_cong" }); hienThuCong(); return; }
+    guiDi($('button[type="submit"]', form));
   });
+
+  var nutGuiLai = $("[data-gui-lai]");
+  if (nutGuiLai) nutGuiLai.addEventListener("click", function () { guiDi(nutGuiLai); });
 })();
 
 /* Bản đồ tuyến: rê chuột vào tên vùng thì làm nổi các tỉnh của vùng đó trên bản đồ */
