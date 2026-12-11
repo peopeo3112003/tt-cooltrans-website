@@ -986,3 +986,6 @@ div.so-sanh__anh img { display: block; width: 100%; height: 100%; object-fit: co
   .chan-trang__luoi { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
   .chan-trang__gioi-thieu, .chan-trang__luoi > :last-child { grid-column: 1 / -1; }
 }
+
+/* Khối thông tin doanh nghiệp rút gọn (Về chúng tôi): 3 dòng, không kéo hết bề ngang */
+.thong-tin-dn--gon { max-width: 760px; }
