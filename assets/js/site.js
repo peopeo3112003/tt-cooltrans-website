@@ -225,7 +225,8 @@
 /* Video đầu trang chủ: chỉ tải khi người xem không tắt chuyển động và không bật tiết kiệm dữ liệu.
    Máy tính lấy bản Full HD 16:9, điện thoại lấy bản vuông dựng riêng (khung hình đầu trang điện thoại gần vuông,
    cắt từ bản ngang sẽ bị phóng to và mờ). Trình duyệt nào giải được HEVC thì dùng HEVC (nét hơn ở cùng dung lượng),
-   còn lại dùng H.264. Tự dừng khi cuộn khỏi màn hình, có nút tạm dừng. */
+   còn lại dùng H.264. Tự dừng khi cuộn khỏi màn hình, có nút tạm dừng.
+   Trang tải xong (ảnh, chữ, form) mới bắt đầu tải video, trong lúc đó hiện ảnh poster; mạng 2G thì giữ poster. */
 (function () {
   "use strict";
   var v = document.querySelector(".dau-lon__video");
@@ -233,12 +234,20 @@
   var nho = window.matchMedia("(max-width: 640px)").matches;
   if (nho && v.getAttribute("data-poster-nho")) v.poster = v.getAttribute("data-poster-nho");
   var giamChuyenDong = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var tietKiem = navigator.connection && navigator.connection.saveData;
+  var mang = navigator.connection || {};
+  var tietKiem = mang.saveData || /2g$/.test(mang.effectiveType || "");
   if (giamChuyenDong || tietKiem) return;              // giữ ảnh poster
   var loai = nho ? "data-video-nho" : "data-video-lon";
   var h264 = v.getAttribute(loai), hevc = v.getAttribute(loai + "-hevc");
   var coHevc = hevc && v.canPlayType && v.canPlayType('video/mp4; codecs="hvc1.1.6.L120.B0"') === "probably";
-  v.src = coHevc ? hevc : h264;
+  var daNap = false, trongKhung = true;
+  function nap() {                                     // gọi sau khi trang đã tải xong
+    if (daNap) return; daNap = true;
+    v.src = coHevc ? hevc : h264;
+    if (trongKhung && !nguoiDung) phat();
+  }
+  if (document.readyState === "complete") setTimeout(nap, 200);
+  else window.addEventListener("load", function () { setTimeout(nap, 200); });
   v.addEventListener("error", function () {            // HEVC báo hỗ trợ nhưng không giải được: quay về H.264
     if (v.src.indexOf("-hevc.mp4") > -1) { v.src = h264; if (!nguoiDung) phat(); }
   });
@@ -258,9 +267,12 @@
   });
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (ds) {
-      ds.forEach(function (d) { if (d.isIntersecting) { if (!nguoiDung) phat(); } else if (!v.paused) v.pause(); });
+      ds.forEach(function (d) {
+        trongKhung = d.isIntersecting;
+        if (d.isIntersecting) { if (daNap && !nguoiDung) phat(); } else if (!v.paused) v.pause();
+      });
     }, { threshold: 0.15 }).observe(v);
-  } else phat();
+  }
 })();
 
 /* Video quy trình (trang Dịch vụ): 7 bước bên cạnh đi theo video. Bước đang chiếu được tô nền, mở phần mô tả,
@@ -355,7 +367,9 @@
 })();
 
 /* Nút liên hệ nổi: mở bảng chọn số thì đóng bảng kia; bấm ra ngoài hoặc phím Esc để đóng.
-   Có Google Analytics thì ghi sự kiện "lien_he" (kênh zalo, goi, facebook) để đo chuyển đổi. */
+   Có Google Analytics thì ghi sự kiện "lien_he" (kenh: zalo, goi, facebook; vi_tri: nut_noi) để đo chuyển đổi.
+   Link Zalo, số gọi, email, Fanpage nằm trong trang (nút, chân trang, trang Liên hệ) cũng ghi "lien_he"
+   với vi_tri: trong_trang hoặc chan_trang, nên đếm đủ mọi lượt bấm Zalo dù khách bấm ở đâu. */
 (function () {
   "use strict";
   var cum = document.querySelector(".lhn");
@@ -371,8 +385,18 @@
   cum.addEventListener("click", function (e) {
     var a = e.target.closest ? e.target.closest("a[data-kenh]") : null;
     if (!a) return;
-    if (typeof window.gtag === "function") window.gtag("event", "lien_he", { kenh: a.getAttribute("data-kenh") });
+    if (typeof window.gtag === "function") window.gtag("event", "lien_he", { kenh: a.getAttribute("data-kenh"), vi_tri: "nut_noi" });
     dongHet(null);
+  });
+  document.addEventListener("click", function (e) {
+    if (typeof window.gtag !== "function") return;
+    var a = e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a || a.closest(".lhn")) return;               // nút nổi đã ghi ở trên
+    var h = a.getAttribute("href");
+    var kenh = /^https?:\/\/(www\.)?zalo\.me\//.test(h) ? "zalo" : /^tel:/.test(h) ? "goi" : /^mailto:/.test(h) ? "email"
+      : /facebook\.com|fb\.com/.test(h) ? "facebook" : "";
+    if (!kenh) return;
+    window.gtag("event", "lien_he", { kenh: kenh, vi_tri: a.closest("footer") ? "chan_trang" : "trong_trang" });
   });
 })();
 
@@ -429,7 +453,6 @@
     d.open = true;
     var dau = d.querySelector(".lhn__bang a");
     if (dau) dau.focus();
-    if (typeof window.gtag === "function") window.gtag("event", "lien_he_trong_trang", { kenh: a.getAttribute("data-mo-lhn") });
   });
 })();
 

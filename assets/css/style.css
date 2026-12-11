@@ -972,3 +972,17 @@ div.so-sanh__anh img { display: block; width: 100%; height: 100%; object-fit: co
 }
 @media (hover: none) { .bang-ron__mui { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .bang-ron__ray { transition: none; } }
+
+/* Trang chủ trên điện thoại (góp ý 11/12/2026: trang dài 12–14 màn hình). Hàng thẻ mặt hàng vuốt ngang, thẻ sau
+   ló ra một phần để người xem biết vuốt được. Ẩn bản đồ tuyến (bản đồ đầy đủ ở trang Dịch vụ, nút "Xem tuyến và
+   điểm giao nhận" dẫn tới). Chân trang: hai nhóm link Dịch vụ, Công ty đứng cạnh nhau. */
+@media (max-width: 640px) {
+  .the-anh-luoi--vuot { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 58%; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding: 0 16px; margin: 0 -16px; padding: 0 16px 6px; scrollbar-width: none; }
+  .the-anh-luoi--vuot::-webkit-scrollbar { display: none; }
+  .the-anh-luoi--vuot > li { scroll-snap-align: start; }
+  .dai-anh--gon .mang-luoi { display: none; }
+  .dai-anh--gon .dai-anh__trong { gap: 0; }
+  .chan-trang__luoi { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+  .chan-trang__gioi-thieu, .chan-trang__luoi > :last-child { grid-column: 1 / -1; }
+}
