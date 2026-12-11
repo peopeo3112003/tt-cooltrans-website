@@ -289,7 +289,15 @@
     var coHevc = hevc && v.canPlayType && v.canPlayType('video/mp4; codecs="hvc1.1.6.L120.B0"') === "probably";
     v.src = coHevc ? hevc : h264;
   }
-  function phat() { muonPhat = true; nap(); var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  var khung = v.parentNode;
+  /* Điện thoại chặn tự phát (iPhone ở chế độ nguồn điện thấp, trình duyệt trong Zalo/Facebook, tắt chuyển động,
+     tiết kiệm dữ liệu): hiện nút phát lớn giữa video để người xem biết bấm vào là xem được. */
+  function canBam(co) { khung.classList.toggle("can-bam", co); }
+  function phat() {
+    muonPhat = true; nap();
+    var p = v.play();
+    if (p && p.catch) p.catch(function (e) { if (e && e.name === "NotAllowedError") canBam(true); });
+  }
   function chon(i) {
     if (i === dang) return;
     if (dang > -1) { muc[dang].classList.remove("dang-chieu"); muc[dang].removeAttribute("aria-current"); }
@@ -316,7 +324,7 @@
     if (v.src.indexOf("-hevc.mp4") > -1) { v.src = h264; if (muonPhat) phat(); }
   });
   v.addEventListener("loadedmetadata", function () { if (cho !== null) { v.currentTime = cho; cho = null; } });
-  v.addEventListener("play", function () { capNhatNut(); if (!raf) raf = window.requestAnimationFrame(vong); });
+  v.addEventListener("play", function () { canBam(false); capNhatNut(); if (!raf) raf = window.requestAnimationFrame(vong); });
   v.addEventListener("pause", capNhatNut);
   v.addEventListener("seeked", capNhat);
   v.addEventListener("timeupdate", function () { if (!raf) capNhat(); });
@@ -334,6 +342,7 @@
     });
   });
   chon(0);
+  if (!tuPhat) canBam(true);
 
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(function (ds) {
@@ -380,21 +389,23 @@
   Array.prototype.forEach.call(ds, function (v) {
     var nut = v.parentNode.querySelector(".kham__dung");
     var nguoiDung = false;
+    function canBam(co) { v.parentNode.classList.toggle("can-bam", co); }
     function phat() {
       if (!v.getAttribute("src")) v.src = v.getAttribute("data-src");
-      var p = v.play(); if (p && p.catch) p.catch(function () {});
+      var p = v.play();
+      if (p && p.catch) p.catch(function (e) { if (e && e.name === "NotAllowedError") canBam(true); });
     }
     function capNhatNut() {
       if (!nut) return;
       nut.classList.toggle("dang-dung", v.paused);
       nut.setAttribute("aria-label", v.paused ? "Phát video" : "Tạm dừng video");
     }
-    v.addEventListener("play", capNhatNut);
+    v.addEventListener("play", function () { canBam(false); capNhatNut(); });
     v.addEventListener("pause", capNhatNut);
-    if (nut) nut.addEventListener("click", function () {
-      if (v.paused) { nguoiDung = false; phat(); } else { nguoiDung = true; v.pause(); }
-    });
-    if (!tuPhat) return;
+    function batTat() { if (v.paused) { nguoiDung = false; phat(); } else { nguoiDung = true; v.pause(); } }
+    if (nut) nut.addEventListener("click", batTat);
+    v.addEventListener("click", batTat);
+    if (!tuPhat) { canBam(true); return; }
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(function (dsQuan) {
         dsQuan.forEach(function (d) { if (d.isIntersecting) { if (!nguoiDung) phat(); } else if (!v.paused) v.pause(); });
