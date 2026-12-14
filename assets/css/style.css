@@ -894,7 +894,7 @@ p:last-child { margin-bottom: 0; }
 .the-anh__nhiet { display: inline-block; margin: 0 0 10px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--navy); font-size: 13px; font-weight: 700; line-height: 1.3; }
 .the-anh__nhiet--mat { color: var(--teal-nut-dam); }
 .the-anh h3 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.25; color: #fff; }
-.the-anh__chu > p:not(.the-anh__nhiet) { margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: rgba(255, 255, 255, .88); }
+.the-anh__chu > p:not(.the-anh__nhiet):not(.dau-gio) { margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: rgba(255, 255, 255, .88); }
 .the-anh .nhan-minh-hoa { left: auto; right: 10px; }
 a.the-anh:hover > img { transform: scale(1.04); }
 a.the-anh:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
@@ -925,7 +925,7 @@ a.the-anh:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
   .the-anh__chu { padding: 12px 12px 14px; }
   .the-anh__nhiet { margin-bottom: 6px; padding: 3px 8px; font-size: 11px; }
   .the-anh h3 { font-size: 16px; }
-  .the-anh__chu > p:not(.the-anh__nhiet) { margin-top: 4px; font-size: 13px; line-height: 1.4; }
+  .the-anh__chu > p:not(.the-anh__nhiet):not(.dau-gio) { margin-top: 4px; font-size: 13px; line-height: 1.4; }
   .the-anh .nhan-minh-hoa { top: 8px; right: 8px; font-size: 10px; }
   .muc--toi .the-anh-luoi { grid-template-columns: 1fr; }
   .muc--toi .the-anh { aspect-ratio: 16 / 10; }
@@ -989,3 +989,28 @@ div.so-sanh__anh img { display: block; width: 100%; height: 100%; object-fit: co
 
 /* Khối thông tin doanh nghiệp rút gọn (Về chúng tôi): 3 dòng, không kéo hết bề ngang */
 .thong-tin-dn--gon { max-width: 760px; }
+
+/* Thẻ "Luôn biết hàng ở đâu, lạnh ra sao" (Trang chủ): dấu giờ kiểu ảnh chụp hiện trường (Timemark) ngay trên tiêu đề:
+   giờ | ngày, thứ; nơi chụp; nhiệt độ thùng. Chữ HTML để nét trên mọi màn hình. 14/12/2026 */
+.dau-gio { margin: 0 0 12px; color: #fff; font-size: 13px; line-height: 1.25; text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
+.dau-gio__dong1 { display: flex; align-items: center; gap: 9px; }
+.dau-gio__gio { font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.dau-gio__ngay { padding-left: 9px; border-left: 3px solid #FFC93C; font-size: 12.5px; font-weight: 600; line-height: 1.35; }
+.dau-gio__noi { display: block; margin-top: 6px; font-size: 13px; font-weight: 600; }
+.dau-gio__nhiet { display: inline-flex; align-items: center; gap: 5px; margin-top: 7px; padding: 4px 10px; border-radius: 999px; background: #0B7480; font-size: 13px; font-weight: 700; text-shadow: none; box-shadow: 0 2px 8px rgba(8, 31, 55, .3); }
+.dau-gio__ngan { display: none; }
+@media (max-width: 640px) {
+  .dau-gio { margin-bottom: 7px; font-size: 11px; }
+  .dau-gio__dong1 { gap: 6px; }
+  .dau-gio__gio { font-size: 19px; }
+  .dau-gio__ngay { padding-left: 6px; border-left-width: 2px; font-size: 9px; }
+  .dau-gio__noi { margin-top: 3px; font-size: 10.5px; }
+  .dau-gio__duong, .dau-gio__dai { display: none; }
+  .dau-gio__ngan { display: inline; }
+  .dau-gio__nhiet { margin-top: 4px; padding: 2px 7px; gap: 3px; font-size: 10px; }
+  .dau-gio__nhiet svg { width: 10px; height: 10px; }
+  /* thẻ nhỏ: ẩn dòng mô tả của thẻ này để dấu giờ không che xe */
+  .the-anh--theo-doi .the-anh__chu > h3 + p { display: none; }
+}
+/* Về chúng tôi: ảnh đoàn xe trên đường đèo, khi cắt ngang (điện thoại) giữ xe đầu trong khung */
+.chia__anh img.anh-doan-xe { object-position: 50% 60%; }
