@@ -515,22 +515,22 @@
   den(0);
 })();
 
-/* Trang chủ, mục chuyên tuyến: chọn tuyến (nút dạng tab, dùng được bằng phím mũi tên), làm nổi vùng tương ứng trên bản đồ,
-   tính "chuyến xuất phát kế tiếp" theo lịch trong data-thu (bỏ qua ngày tạm nghỉ trong data-nghi, lấy từ site.json),
-   và đo vị trí 4 chặng của hành trình để xe nhỏ dừng đúng từng chặng. */
+/* Trang chủ, mục chuyên tuyến: danh sách tuyến dạng tab (bấm hoặc dùng phím mũi tên), làm nổi vùng tương ứng trên bản đồ,
+   đánh dấu cột "hôm nay", tính "chuyến xuất phát kế tiếp" của từng tuyến theo data-thu (bỏ qua ngày tạm nghỉ trong
+   data-nghi, lấy từ site.json), và đo vị trí 4 chặng của hành trình để xe nhỏ dừng đúng từng chặng. */
 (function () {
   "use strict";
   var muc = document.getElementById("chuyen-tuyen");
   if (!muc) return;
-  var moi = function (s) { return Array.prototype.slice.call(muc.querySelectorAll(s)); };
+  var moi = function (s, g) { return Array.prototype.slice.call((g || muc).querySelectorAll(s)); };
   var hai = function (n) { return (n < 10 ? "0" : "") + n; };
+  var nay = new Date();
 
-  var o = muc.querySelector("[data-ke-tiep]");
-  if (o) {
-    var THU = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
-    var nay = new Date();
-    var ngayXe = (o.getAttribute("data-thu") || "").split(",").map(Number);
-    var nghi = (o.getAttribute("data-nghi") || "").split(/[\s,;]+/).filter(Boolean);
+  var THU = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+  var lich = muc.querySelector(".ct-lich");
+  var nghi = ((lich && lich.getAttribute("data-nghi")) || "").split(/[\s,;]+/).filter(Boolean);
+  moi("[data-ke-tiep][data-thu]").forEach(function (o) {
+    var ngayXe = o.getAttribute("data-thu").split(",").map(Number);
     for (var i = 1; i <= 21; i++) {
       var d = new Date(nay.getFullYear(), nay.getMonth(), nay.getDate() + i);
       if (ngayXe.indexOf(d.getDay()) >= 0 && nghi.indexOf(hai(d.getDate()) + "/" + hai(d.getMonth() + 1) + "/" + d.getFullYear()) < 0) {
@@ -538,9 +538,8 @@
         break;
       }
     }
-    var homNay = muc.querySelector('.ct-tuan [data-thu="' + nay.getDay() + '"]');
-    if (homNay) homNay.classList.add("hom-nay");
-  }
+  });
+  moi('.ct-dong__ngay [data-thu="' + nay.getDay() + '"]').forEach(function (o) { o.classList.add("hom-nay"); });
 
   var tabs = moi('[role="tab"]');
   var bd = muc.querySelector(".ban-do");
@@ -556,17 +555,18 @@
     if (!bd) return;
     var vung = (t.getAttribute("data-vung") || "").split(" ");
     var trong = function (el) { return vung.indexOf(el.getAttribute("data-vung")) >= 0; };
-    Array.prototype.forEach.call(bd.querySelectorAll("svg [data-vung]"), function (el) { el.classList.toggle("chon", trong(el)); });
-    Array.prototype.forEach.call(bd.querySelectorAll(".ban-do__vung li"), function (li) { li.classList.toggle("chon", trong(li)); });
+    moi("svg [data-vung]", bd).forEach(function (el) { el.classList.toggle("chon", trong(el)); });
+    moi(".ban-do__vung li", bd).forEach(function (li) { li.classList.toggle("chon", trong(li)); });
     bd.classList.add("co-chon");
   }
+  var PHIM = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
   tabs.forEach(function (t, i) {
     t.addEventListener("click", function () {
       chon(t);
-      if (typeof window.gtag === "function") window.gtag("event", "chon_tuyen", { tuyen: t.textContent });
+      if (typeof window.gtag === "function") window.gtag("event", "chon_tuyen", { tuyen: t.querySelector(".ct-dong__ten").textContent });
     });
     t.addEventListener("keydown", function (e) {
-      var j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
+      var j = PHIM[e.key] ? i + PHIM[e.key] : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
       if (j === null) return;
       e.preventDefault();
       chon(tabs[(j + tabs.length) % tabs.length], true);
@@ -579,7 +579,14 @@
     if (!ht) return;
     var cac = ht.querySelectorAll("li");
     if (!cac.length) return;
-    Array.prototype.forEach.call(cac, function (li, k) { ht.style.setProperty("--y" + (k + 1), (li.offsetTop - 3) + "px"); });
+    var x = [];
+    Array.prototype.forEach.call(cac, function (li, k) {
+      x.push(li.offsetLeft + li.offsetWidth / 2);
+      ht.style.setProperty("--x" + (k + 1), (x[k] - 13) + "px");
+      ht.style.setProperty("--y" + (k + 1), (li.offsetTop - 3) + "px");
+    });
+    ht.style.setProperty("--ht-x1", x[0] + "px");
+    ht.style.setProperty("--ht-ngang", (x[x.length - 1] - x[0]) + "px");
     ht.style.setProperty("--ht-dai", (cac[cac.length - 1].offsetTop - cac[0].offsetTop) + "px");
   }
   doHanhTrinh();
