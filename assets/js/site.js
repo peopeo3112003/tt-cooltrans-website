@@ -514,3 +514,76 @@
   });
   den(0);
 })();
+
+/* Trang chủ, mục chuyên tuyến: chọn tuyến (nút dạng tab, dùng được bằng phím mũi tên), làm nổi vùng tương ứng trên bản đồ,
+   tính "chuyến xuất phát kế tiếp" theo lịch trong data-thu (bỏ qua ngày tạm nghỉ trong data-nghi, lấy từ site.json),
+   và đo vị trí 4 chặng của hành trình để xe nhỏ dừng đúng từng chặng. */
+(function () {
+  "use strict";
+  var muc = document.getElementById("chuyen-tuyen");
+  if (!muc) return;
+  var moi = function (s) { return Array.prototype.slice.call(muc.querySelectorAll(s)); };
+  var hai = function (n) { return (n < 10 ? "0" : "") + n; };
+
+  var o = muc.querySelector("[data-ke-tiep]");
+  if (o) {
+    var THU = ["Chủ nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+    var nay = new Date();
+    var ngayXe = (o.getAttribute("data-thu") || "").split(",").map(Number);
+    var nghi = (o.getAttribute("data-nghi") || "").split(/[\s,;]+/).filter(Boolean);
+    for (var i = 1; i <= 21; i++) {
+      var d = new Date(nay.getFullYear(), nay.getMonth(), nay.getDate() + i);
+      if (ngayXe.indexOf(d.getDay()) >= 0 && nghi.indexOf(hai(d.getDate()) + "/" + hai(d.getMonth() + 1) + "/" + d.getFullYear()) < 0) {
+        o.textContent = THU[d.getDay()] + ", " + d.getDate() + "/" + (d.getMonth() + 1);
+        break;
+      }
+    }
+    var homNay = muc.querySelector('.ct-tuan [data-thu="' + nay.getDay() + '"]');
+    if (homNay) homNay.classList.add("hom-nay");
+  }
+
+  var tabs = moi('[role="tab"]');
+  var bd = muc.querySelector(".ban-do");
+  function chon(t, layFocus) {
+    tabs.forEach(function (b) {
+      var co = b === t;
+      b.setAttribute("aria-selected", co ? "true" : "false");
+      b.tabIndex = co ? 0 : -1;
+      var p = document.getElementById(b.getAttribute("aria-controls"));
+      if (p) p.hidden = !co;
+    });
+    if (layFocus) t.focus();
+    if (!bd) return;
+    var vung = (t.getAttribute("data-vung") || "").split(" ");
+    var trong = function (el) { return vung.indexOf(el.getAttribute("data-vung")) >= 0; };
+    Array.prototype.forEach.call(bd.querySelectorAll("svg [data-vung]"), function (el) { el.classList.toggle("chon", trong(el)); });
+    Array.prototype.forEach.call(bd.querySelectorAll(".ban-do__vung li"), function (li) { li.classList.toggle("chon", trong(li)); });
+    bd.classList.add("co-chon");
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () {
+      chon(t);
+      if (typeof window.gtag === "function") window.gtag("event", "chon_tuyen", { tuyen: t.textContent });
+    });
+    t.addEventListener("keydown", function (e) {
+      var j = e.key === "ArrowRight" ? i + 1 : e.key === "ArrowLeft" ? i - 1 : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : null;
+      if (j === null) return;
+      e.preventDefault();
+      chon(tabs[(j + tabs.length) % tabs.length], true);
+    });
+  });
+  if (tabs.length) chon(tabs[0]);
+
+  var ht = muc.querySelector(".ct-ht__duong");
+  function doHanhTrinh() {
+    if (!ht) return;
+    var cac = ht.querySelectorAll("li");
+    if (!cac.length) return;
+    Array.prototype.forEach.call(cac, function (li, k) { ht.style.setProperty("--y" + (k + 1), (li.offsetTop - 3) + "px"); });
+    ht.style.setProperty("--ht-dai", (cac[cac.length - 1].offsetTop - cac[0].offsetTop) + "px");
+  }
+  doHanhTrinh();
+  window.addEventListener("resize", doHanhTrinh);
+  window.addEventListener("load", doHanhTrinh);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(doHanhTrinh);
+})();
