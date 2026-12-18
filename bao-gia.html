@@ -57,143 +57,143 @@
   <div class="khung bao-gia-luoi">
     <div>
       <form class="form-bao-gia" id="form-bao-gia" novalidate>
-        <p class="bao-loi" role="alert"></p>
-        <fieldset>
-          <legend>Thông tin lô hàng</legend>
-          <div class="hang-o">
-            <div class="o-nhap" data-o="diem_lay">
-              <label for="f-lay">Điểm lấy hàng <span class="bat-buoc" aria-hidden="true">*</span></label>
-              <div class="o-goi-y"><input id="f-lay" name="diem_lay" type="text" data-goi-y="dia-diem" required placeholder="Gõ tỉnh, thành phố hoặc địa chỉ kho"></div>
-              <span class="loi-o"></span>
-            </div>
-            <div class="o-nhap" data-o="diem_giao">
-              <label for="f-giao">Điểm giao hàng <span class="bat-buoc" aria-hidden="true">*</span></label>
-              <div class="o-goi-y"><input id="f-giao" name="diem_giao" type="text" data-goi-y="dia-diem" required placeholder="Gõ tỉnh, thành phố hoặc địa chỉ kho"></div>
-              <span class="loi-o"></span>
-            </div>
-          </div>
-          <div class="o-nhap" data-o="loai_hang">
-            <label for="f-hang">Loại hàng <span class="bat-buoc" aria-hidden="true">*</span></label>
-            <div class="o-goi-y"><input id="f-hang" name="loai_hang" type="text" data-goi-y="hang" required placeholder="Gõ tên hàng, ví dụ: tôm, thịt bò, bơ, dược phẩm"></div>
-            <span class="goi-y">Chọn từ gợi ý để tự điền dải nhiệt độ. Hàng chưa có trong danh sách, Quý khách cứ ghi rõ tên hàng.</span>
-            <span class="loi-o"></span>
-          </div>
-          <div class="o-nhap" data-o="dai_nhiet">
-            <span class="nhan-o" id="f-nhiet">Dải nhiệt độ <span class="bat-buoc" aria-hidden="true">*</span></span>
-            <div class="lua-chon" role="radiogroup" aria-labelledby="f-nhiet">
-              <label><input type="radio" name="dai_nhiet" value="dong" required>Hàng đông −18°C</label>
-              <label><input type="radio" name="dai_nhiet" value="mat">Hàng mát 2–8°C</label>
-              <label><input type="radio" name="dai_nhiet" value="khac">Khác, cần tư vấn</label>
-            </div>
-            <span class="loi-o"></span>
-          </div>
-          <div class="hang-o">
-            <div class="o-nhap" data-o="khoi_luong">
-              <label for="f-kg">Khối lượng (kg) <span class="bat-buoc" aria-hidden="true">*</span></label>
-              <input id="f-kg" name="khoi_luong" type="number" inputmode="decimal" min="1" step="any" required>
-              <span class="loi-o"></span>
-            </div>
-            <div class="o-nhap" data-o="the_tich">
-              <label for="f-m3">Thể tích (m³)</label>
-              <input id="f-m3" name="the_tich" type="number" inputmode="decimal" min="0" step="any">
-              <span class="goi-y">Có thể bỏ trống và ghi số kiện, kích thước ở phần ghi chú.</span>
-            </div>
-          </div>
-          <div class="hang-o">
-            <div class="o-nhap" data-o="ngay_lay">
-              <label for="f-ngay">Ngày lấy hàng <span class="bat-buoc" aria-hidden="true">*</span></label>
-              <input id="f-ngay" name="ngay_lay" type="date" required>
-              <span class="loi-o"></span>
-            </div>
-            <div class="o-nhap" data-o="han_giao">
-              <label for="f-han">Hạn giao hàng</label>
-              <input id="f-han" name="han_giao" type="date">
-              <span class="loi-o"></span>
-            </div>
-          </div>
-          <div class="o-nhap" data-o="hoa_don">
-            <span class="nhan-o" id="f-hd">Yêu cầu hóa đơn GTGT <span class="bat-buoc" aria-hidden="true">*</span></span>
-            <div class="lua-chon" role="radiogroup" aria-labelledby="f-hd">
-              <label><input type="radio" name="hoa_don" value="co" required>Có</label>
-              <label><input type="radio" name="hoa_don" value="khong">Không</label>
-              <label><input type="radio" name="hoa_don" value="chua_ro">Chưa xác định</label>
-            </div>
-            <span class="loi-o"></span>
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>Thông tin liên hệ</legend>
-          <div class="hang-o">
-            <div class="o-nhap" data-o="ho_ten">
-              <label for="f-ten">Họ và tên <span class="bat-buoc" aria-hidden="true">*</span></label>
-              <input id="f-ten" name="ho_ten" type="text" required autocomplete="name">
-              <span class="loi-o"></span>
-            </div>
-            <div class="o-nhap" data-o="cong_ty">
-              <label for="f-cty">Công ty</label>
-              <input id="f-cty" name="cong_ty" type="text" autocomplete="organization">
-            </div>
-          </div>
-          <div class="hang-o">
-            <div class="o-nhap" data-o="dien_thoai">
-              <label for="f-dt">Số điện thoại <span class="bat-buoc" aria-hidden="true">*</span></label>
-              <input id="f-dt" name="dien_thoai" type="tel" required autocomplete="tel" inputmode="tel">
-              <span class="loi-o"></span>
-            </div>
-            <div class="o-nhap" data-o="email">
-              <label for="f-email">Email</label>
-              <input id="f-email" name="email" type="email" autocomplete="email">
-              <span class="loi-o"></span>
-            </div>
-          </div>
-          <div class="o-nhap" data-o="ghi_chu">
-            <label for="f-gc">Ghi chú</label>
-            <textarea id="f-gc" name="ghi_chu" placeholder="Số kiện, kích thước, khung giờ nhận hàng tại kho, yêu cầu khác"></textarea>
-          </div>
-          <div class="mat-ong" aria-hidden="true"><label for="f-web">Để trống ô này</label><input id="f-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-        </fieldset>
-        <div class="form-bao-gia__gui">
-          <div class="o-nhap o-dong-y" data-o="dong_y">
-            <label class="dong-y"><input type="checkbox" name="dong_y" value="co" required><span>Tôi đồng ý để T&amp;T Cooltrans dùng các thông tin trên để báo giá và liên hệ về lô hàng này, theo <a href="chinh-sach-bao-mat.html" target="_blank" rel="noopener">Chính sách bảo mật thông tin</a>. <span class="bat-buoc" aria-hidden="true">*</span></span></label>
-            <span class="loi-o"></span>
-          </div>
-          <button class="nut nut-chinh nut-lon" type="submit"><span>Gửi yêu cầu báo giá</span></button>
-        </div>
-      </form>
-      <div class="ket-qua-gui" id="ket-qua-da-gui" role="status">
-        <h2>Đã nhận yêu cầu báo giá</h2>
-        <p>Cảm ơn Quý khách. T&amp;T Cooltrans sẽ liên hệ qua số điện thoại đã cung cấp và phản hồi báo giá trong 2 giờ làm việc.</p>
-        <p>Cần bổ sung thông tin hoặc cần báo giá gấp, Quý khách nhắn Zalo hoặc gọi trực tiếp cho chúng tôi.</p>
-        <div class="hang-nut">
-          <a class="nut nut-chinh" href="https://zalo.me/0356855623" target="_blank" rel="noopener" data-zalo>Nhắn Zalo</a>
-          <a class="nut nut-vien-toi" href="tel:0926365565" data-mo-lhn="goi">Gọi điện</a>
-        </div>
+  <p class="bao-loi" role="alert"></p>
+  <fieldset>
+    <legend>Thông tin lô hàng</legend>
+    <div class="hang-o">
+      <div class="o-nhap" data-o="diem_lay">
+        <label for="f-lay">Điểm lấy hàng <span class="bat-buoc" aria-hidden="true">*</span></label>
+        <div class="o-goi-y"><input id="f-lay" name="diem_lay" type="text" data-goi-y="dia-diem" required placeholder="Gõ tỉnh, thành phố hoặc địa chỉ kho"></div>
+        <span class="loi-o"></span>
       </div>
-      <div class="ket-qua-gui" id="ket-qua-thu-cong" role="alert">
-        <h2>Yêu cầu chưa gửi được</h2>
-        <p data-ly-do>Đường truyền đang gián đoạn nên yêu cầu chưa đến được T&amp;T Cooltrans. Quý khách bấm “Gửi lại”, hoặc nhắn Zalo, gọi điện để được báo giá ngay. Nội dung yêu cầu đã soạn sẵn bên dưới, bấm “Sao chép nội dung” rồi dán vào Zalo hoặc email.</p>
-        <div class="hang-nut">
-          <button class="nut nut-chinh" type="button" data-gui-lai><span>Gửi lại</span></button>
-          <a class="nut nut-vien-toi" href="https://zalo.me/0356855623" target="_blank" rel="noopener" data-zalo>Nhắn Zalo</a>
-          <a class="nut nut-vien-toi" href="tel:0926365565" data-mo-lhn="goi">Gọi điện</a>
-        </div>
-        <pre data-noi-dung></pre>
-        <div class="hang-nut">
-          <button class="nut nut-vien-toi" type="button" data-sao-chep><span>Sao chép nội dung</span></button>
-          <a class="nut nut-vien-toi" href="mailto:info.ttcooltrans@gmail.com" data-mailto>Gửi qua email</a>
-        </div>
+      <div class="o-nhap" data-o="diem_giao">
+        <label for="f-giao">Điểm giao hàng <span class="bat-buoc" aria-hidden="true">*</span></label>
+        <div class="o-goi-y"><input id="f-giao" name="diem_giao" type="text" data-goi-y="dia-diem" required placeholder="Gõ tỉnh, thành phố hoặc địa chỉ kho"></div>
+        <span class="loi-o"></span>
       </div>
+    </div>
+    <div class="o-nhap" data-o="loai_hang">
+      <label for="f-hang">Loại hàng <span class="bat-buoc" aria-hidden="true">*</span></label>
+      <div class="o-goi-y"><input id="f-hang" name="loai_hang" type="text" data-goi-y="hang" required placeholder="Gõ tên hàng, ví dụ: tôm, thịt bò, bơ, dược phẩm"></div>
+      <span class="goi-y">Chọn từ gợi ý để tự điền dải nhiệt độ. Hàng chưa có trong danh sách, Quý khách cứ ghi rõ tên hàng.</span>
+      <span class="loi-o"></span>
+    </div>
+    <div class="o-nhap" data-o="dai_nhiet">
+      <span class="nhan-o" id="f-nhiet">Dải nhiệt độ <span class="bat-buoc" aria-hidden="true">*</span></span>
+      <div class="lua-chon" role="radiogroup" aria-labelledby="f-nhiet">
+        <label><input type="radio" name="dai_nhiet" value="dong" required>Hàng đông −18°C</label>
+        <label><input type="radio" name="dai_nhiet" value="mat">Hàng mát 2–8°C</label>
+        <label><input type="radio" name="dai_nhiet" value="khac">Khác, cần tư vấn</label>
+      </div>
+      <span class="loi-o"></span>
+    </div>
+    <div class="hang-o">
+      <div class="o-nhap" data-o="khoi_luong">
+        <label for="f-kg">Khối lượng (kg) <span class="bat-buoc" aria-hidden="true">*</span></label>
+        <input id="f-kg" name="khoi_luong" type="number" inputmode="decimal" min="1" step="any" required>
+        <span class="loi-o"></span>
+      </div>
+      <div class="o-nhap" data-o="the_tich">
+        <label for="f-m3">Thể tích (m³)</label>
+        <input id="f-m3" name="the_tich" type="number" inputmode="decimal" min="0" step="any">
+        <span class="goi-y">Có thể bỏ trống và ghi số kiện, kích thước ở phần ghi chú.</span>
+      </div>
+    </div>
+    <div class="hang-o">
+      <div class="o-nhap" data-o="ngay_lay">
+        <label for="f-ngay">Ngày lấy hàng <span class="bat-buoc" aria-hidden="true">*</span></label>
+        <input id="f-ngay" name="ngay_lay" type="date" required>
+        <span class="loi-o"></span>
+      </div>
+      <div class="o-nhap" data-o="han_giao">
+        <label for="f-han">Hạn giao hàng</label>
+        <input id="f-han" name="han_giao" type="date">
+        <span class="loi-o"></span>
+      </div>
+    </div>
+    <div class="o-nhap" data-o="hoa_don">
+      <span class="nhan-o" id="f-hd">Yêu cầu hóa đơn GTGT <span class="bat-buoc" aria-hidden="true">*</span></span>
+      <div class="lua-chon" role="radiogroup" aria-labelledby="f-hd">
+        <label><input type="radio" name="hoa_don" value="co" required>Có</label>
+        <label><input type="radio" name="hoa_don" value="khong">Không</label>
+        <label><input type="radio" name="hoa_don" value="chua_ro">Chưa xác định</label>
+      </div>
+      <span class="loi-o"></span>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Thông tin liên hệ</legend>
+    <div class="hang-o">
+      <div class="o-nhap" data-o="ho_ten">
+        <label for="f-ten">Họ và tên <span class="bat-buoc" aria-hidden="true">*</span></label>
+        <input id="f-ten" name="ho_ten" type="text" required autocomplete="name">
+        <span class="loi-o"></span>
+      </div>
+      <div class="o-nhap" data-o="cong_ty">
+        <label for="f-cty">Công ty</label>
+        <input id="f-cty" name="cong_ty" type="text" autocomplete="organization">
+      </div>
+    </div>
+    <div class="hang-o">
+      <div class="o-nhap" data-o="dien_thoai">
+        <label for="f-dt">Số điện thoại <span class="bat-buoc" aria-hidden="true">*</span></label>
+        <input id="f-dt" name="dien_thoai" type="tel" required autocomplete="tel" inputmode="tel">
+        <span class="loi-o"></span>
+      </div>
+      <div class="o-nhap" data-o="email">
+        <label for="f-email">Email</label>
+        <input id="f-email" name="email" type="email" autocomplete="email">
+        <span class="loi-o"></span>
+      </div>
+    </div>
+    <div class="o-nhap" data-o="ghi_chu">
+      <label for="f-gc">Ghi chú</label>
+      <textarea id="f-gc" name="ghi_chu" placeholder="Số kiện, kích thước, khung giờ nhận hàng tại kho, yêu cầu khác"></textarea>
+    </div>
+    <div class="mat-ong" aria-hidden="true"><label for="f-web">Để trống ô này</label><input id="f-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+  </fieldset>
+  <div class="form-bao-gia__gui">
+    <div class="o-nhap o-dong-y" data-o="dong_y">
+      <label class="dong-y"><input type="checkbox" name="dong_y" value="co" required><span>Tôi đồng ý để T&amp;T Cooltrans dùng các thông tin trên để báo giá và liên hệ về lô hàng này, theo <a href="chinh-sach-bao-mat.html" target="_blank" rel="noopener">Chính sách bảo mật thông tin</a>. <span class="bat-buoc" aria-hidden="true">*</span></span></label>
+      <span class="loi-o"></span>
+    </div>
+    <button class="nut nut-chinh nut-lon" type="submit"><span>Gửi yêu cầu báo giá</span></button>
+  </div>
+</form>
+<div class="ket-qua-gui" id="ket-qua-da-gui" role="status">
+  <h2>Đã nhận yêu cầu báo giá</h2>
+  <p>Cảm ơn Quý khách. T&amp;T Cooltrans sẽ liên hệ qua số điện thoại đã cung cấp và phản hồi báo giá trong 2 giờ làm việc.</p>
+  <p>Cần bổ sung thông tin hoặc cần báo giá gấp, Quý khách nhắn Zalo hoặc gọi trực tiếp cho chúng tôi.</p>
+  <div class="hang-nut">
+    <a class="nut nut-chinh" href="https://zalo.me/0356855623" target="_blank" rel="noopener" data-zalo>Nhắn Zalo</a>
+    <a class="nut nut-vien-toi" href="tel:0926365565" data-mo-lhn="goi">Gọi điện</a>
+  </div>
+</div>
+<div class="ket-qua-gui" id="ket-qua-thu-cong" role="alert">
+  <h2>Yêu cầu chưa gửi được</h2>
+  <p data-ly-do>Đường truyền đang gián đoạn nên yêu cầu chưa đến được T&amp;T Cooltrans. Quý khách bấm “Gửi lại”, hoặc nhắn Zalo, gọi điện để được báo giá ngay. Nội dung yêu cầu đã soạn sẵn bên dưới, bấm “Sao chép nội dung” rồi dán vào Zalo hoặc email.</p>
+  <div class="hang-nut">
+    <button class="nut nut-chinh" type="button" data-gui-lai><span>Gửi lại</span></button>
+    <a class="nut nut-vien-toi" href="https://zalo.me/0356855623" target="_blank" rel="noopener" data-zalo>Nhắn Zalo</a>
+    <a class="nut nut-vien-toi" href="tel:0926365565" data-mo-lhn="goi">Gọi điện</a>
+  </div>
+  <pre data-noi-dung></pre>
+  <div class="hang-nut">
+    <button class="nut nut-vien-toi" type="button" data-sao-chep><span>Sao chép nội dung</span></button>
+    <a class="nut nut-vien-toi" href="mailto:info.ttcooltrans@gmail.com" data-mailto>Gửi qua email</a>
+  </div>
+</div>
     </div>
     <aside class="ben-canh" aria-label="Thông tin thêm">
       <div class="ben-canh__khoi">
-        <h2>Sau khi gửi yêu cầu</h2>
-        <ol class="moc">
-          <li><b>Trong 2 giờ làm việc</b>Báo giá hoặc xác nhận xe, ghi rõ cước và phụ phí nếu có.</li>
-          <li><b>Khi Quý khách đồng ý</b>Cấp số đơn, thông báo biển số xe và người cầm lái.</li>
-          <li><b>Khi tiếp nhận hàng</b>Gửi hình ảnh và nhiệt độ thùng.</li>
-          <li><b>Sau khi giao hàng</b>Gửi biên bản giao hàng (POD) trong 24 giờ.</li>
-        </ol>
-      </div>
+  <h2>Sau khi gửi yêu cầu</h2>
+  <ol class="moc">
+    <li><b>Trong 2 giờ làm việc</b>Báo giá hoặc xác nhận xe, ghi rõ cước và phụ phí nếu có.</li>
+    <li><b>Khi Quý khách đồng ý</b>Cấp số đơn, thông báo biển số xe và người cầm lái.</li>
+    <li><b>Khi tiếp nhận hàng</b>Gửi hình ảnh và nhiệt độ thùng.</li>
+    <li><b>Sau khi giao hàng</b>Gửi biên bản giao hàng (POD) trong 24 giờ.</li>
+  </ol>
+</div>
       <div class="ben-canh__khoi">
         <h2>Liên hệ trực tiếp</h2>
         <ul class="kenh kenh--gon">
